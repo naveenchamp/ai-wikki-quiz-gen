@@ -1,0 +1,128 @@
+/* Container */
+.tab-container {
+  padding: 2rem;
+  background-color: #0f172a;
+  min-height: 100vh;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Heading */
+.tab-heading {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #60a5fa;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* Table wrapper for horizontal scroll on mobile */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Table design */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #1e293b;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.history-table th,
+.history-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid #334155;
+  white-space: nowrap;
+}
+
+.history-table th {
+  background: #334155;
+  color: #e2e8f0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.history-table tr:hover {
+  background: #1e3a8a;
+  transition: background 0.3s ease;
+}
+
+/* Buttons */
+.take-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.take-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Delete icon */
+.delete-icon {
+  cursor: pointer;
+  color: #ef4444;
+  margin-left: 10px;
+  transition: transform 0.2s ease, color 0.2s ease, filter 0.3s ease;
+  filter: drop-shadow(0 0 4px rgba(255, 0, 0, 0.5));
+  vertical-align: middle;
+}
+
+.delete-icon:hover {
+  transform: scale(1.2);
+  color: #f87171;
+  filter: drop-shadow(0 0 8px rgba(255, 100, 100, 0.8));
+}
+
+/* Links */
+.history-link {
+  color: #38bdf8;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.history-link:hover {
+  color: #7dd3fc;
+}
+
+/* Utility states */
+.error {
+  color: #ef4444;
+  text-align: center;
+  font-weight: 500;
+}
+
+.no-quizzes {
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 3rem;
+}
+
+/* Fade-in animation for new rows */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease-in-out;
+}
