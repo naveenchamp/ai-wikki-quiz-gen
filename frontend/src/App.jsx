@@ -20,7 +20,7 @@ function Navigation() {
         to="/history" 
         className={`tab-btn ${location.pathname === '/history' ? 'active' : ''}`}
       >
-        History
+        Details
       </Link>
     </nav>
   );
@@ -45,7 +45,7 @@ function App() {
           </Routes>
         </main>
         <footer className="footer">
-          <p>AI Quiz Generator - Powered by Wikipedia & LLM</p>
+          <p>AI Quiz Generator - Powered by Naveen Reddy Tippasani</p>
         </footer>
         </div>
       </Router>

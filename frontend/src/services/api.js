@@ -43,3 +43,20 @@ export async function generateQuiz(url) {
 export async function getQuizById(id) {
   return await fetchWithErrorHandling(`${API_BASE_URL}/quiz/${id}`);
 }
+
+export async function deleteQuiz(id) {
+  const response = await fetch(`http://127.0.0.1:8000/quiz/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "Failed to delete quiz");
+  }
+
+  const result = await response.json();
+  console.log("Deleted quiz:", result);
+  return result;
+}
+
+

@@ -9,19 +9,14 @@ def scrape_wikipedia(url):
             "Chrome/120.0.0.0 Safari/537.36"
         ),
         "Accept-Language": "en-US,en;q=0.9",
-        "Accept-Encoding": "gzip, deflate, br",
     }
 
-    try:
-        response = requests.get(url, headers=headers, timeout=10)
-        response.raise_for_status()
-    except requests.exceptions.HTTPError as e:
-        raise Exception(f"Failed to fetch page: {e}")
-    except requests.exceptions.RequestException as e:
-        raise Exception(f"Network error: {e}")
+    response = requests.get(url, headers=headers, timeout=10)
+    if response.status_code == 403:
+        raise Exception("403 Forbidden: Wikipedia blocked the request. Try another URL or check headers.")
+    response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
-
     title_el = soup.find("h1", {"id": "firstHeading"})
     title = title_el.text.strip() if title_el else "Untitled"
 
@@ -31,8 +26,4 @@ def scrape_wikipedia(url):
 
     paragraphs = content_div.find_all("p")
     text = "\n".join([p.get_text(strip=True) for p in paragraphs if p.get_text(strip=True)])
-
-    if not text:
-        raise Exception("No readable text extracted from Wikipedia page.")
-
     return title, text

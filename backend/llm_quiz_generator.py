@@ -14,27 +14,40 @@ else:
 # Configure the Gemini client
 genai.configure(api_key=api_key)
 
+
 def generate_quiz(article_title, article_text):
     """
-    Generates a quiz using Gemini 2.5 Flash.
+    Generates a structured quiz using Gemini 2.5 Flash.
+    Each quiz includes difficulty levels and suggested related topics.
     """
-    model_name = "models/gemini-2.5-flash"
+    model_name = "models/gemini-2.5-flash"  # ✅ Picked from your working model list
 
     try:
         model = genai.GenerativeModel(model_name)
 
         prompt = f"""
-        Create a JSON object with:
-        - "summary": short summary of the article
-        - "questions": 5 objects, each with
-          - "question"
-          - "options" (array of 4)
-          - "correct_answer"
-          - "explanation": brief explanation for each answer
-        Use this Wikipedia article:
+        You are an expert quiz generator.
+        Using the following Wikipedia article, generate a JSON object with:
+        {{
+          "summary": "A short summary of the article (2-3 sentences).",
+          "key_entities": ["Main people, places, or terms"],
+          "related_topics": ["Related Wikipedia topics for further reading"],
+          "questions": [
+            {{
+              "question": "The question text",
+              "options": ["A", "B", "C", "D"],
+              "correct_answer": "A or actual answer text",
+              "explanation": "Short 1-2 sentence reasoning or fact",
+              "difficulty": "easy | medium | hard"
+            }},
+            ...
+          ]
+        }}
+
+        The output MUST be a valid JSON structure (no markdown, no commentary).
 
         Title: {article_title}
-        Content: {article_text[:7000]}
+        Article Content: {article_text[:7000]}
         """
 
         response = model.generate_content(prompt)

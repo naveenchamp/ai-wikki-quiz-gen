@@ -1,17 +1,20 @@
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
-from sqlalchemy.orm import declarative_base, sessionmaker
 import os
+from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime
+from sqlalchemy.orm import declarative_base, sessionmaker
+from dotenv import load_dotenv
 
-DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///./quizgen.db')
-engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./quizgen.db")
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
 
 class Quiz(Base):
-    __tablename__ = 'quizzes'
+    __tablename__ = "quizzes"
     id = Column(Integer, primary_key=True, index=True)
-    url = Column(String, unique=True, index=True)
-    title = Column(String)
-    date_generated = Column(DateTime)
+    url = Column(String, nullable=False)
+    title = Column(String, nullable=False)
+    date_generated = Column(DateTime, nullable=False)
     scraped_content = Column(Text)
     full_quiz_data = Column(Text)

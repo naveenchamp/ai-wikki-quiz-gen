@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronUp, CheckCircle, XCircle } from "lucide-react";
+import Loader from "./Loader";
 import "./QuizDisplay.css";
 
 export default function QuizDisplay() {
@@ -18,23 +19,30 @@ export default function QuizDisplay() {
       try {
         const res = await fetch(`http://127.0.0.1:8000/quiz/${quizId}`);
         const data = await res.json();
-        console.log(data);
-        if (data.error) setError(data.error);
-        else
+        console.log("Fetched quiz data:", data);
+
+        if (data.error) {
+          setError(data.error);
+        } else {
+          // ✅ Safe defaults — ensures no undefined crash
+          const q = data.quiz || {};
           setQuiz({
-            title: data.title,
-            url: data.url,
-            summary: data.quiz.summary,
-            questions: data.quiz.questions,
-            keyEntities: data.quiz.key_entities || [],
-            relatedTopics: data.quiz.related_topics || [],
+            title: data.title || "Untitled Quiz",
+            url: data.url || "",
+            summary: q.summary || "No summary available.",
+            questions: Array.isArray(q.questions) ? q.questions : [],
+            keyEntities: q.key_entities || [],
+            relatedTopics: q.related_topics || [],
           });
-      } catch {
+        }
+      } catch (err) {
+        console.error("Fetch error:", err);
         setError("Failed to load quiz");
       } finally {
         setLoading(false);
       }
     };
+
     fetchQuiz();
   }, [quizId]);
 
@@ -47,13 +55,24 @@ export default function QuizDisplay() {
   };
 
   const isCorrect = (index, option) =>
-    option === quiz.questions[index].correct_answer;
+    quiz.questions[index].correct_answer === option;
 
-  const isSelected = (index, option) => selectedAnswers[index] === option;
+  const isSelected = (index, option) =>
+    selectedAnswers[index] === option;
 
-  if (loading) return <p className="loading-text">Loading quiz...</p>;
+  // ✅ Safe rendering layers
+  if (loading) return <Loader />;
   if (error) return <p className="error-text">{error}</p>;
   if (!quiz) return <p className="no-data-text">No quiz found</p>;
+  if (!quiz.questions.length)
+    return (
+      <div className="quiz-wrapper">
+        <button onClick={() => navigate(-1)} className="back-button">
+          ← Back
+        </button>
+        <p className="no-data-text">No questions found for this quiz.</p>
+      </div>
+    );
 
   return (
     <div className="quiz-wrapper">
@@ -116,9 +135,15 @@ export default function QuizDisplay() {
                 className="question-toggle"
               >
                 <div className="question-label">
-  <p className="question-number">Q{idx + 1}</p>
-  <p className="question-text">{question.question}</p>
-</div>
+                 <p className={`difficulty-tag ${
+                        (question.difficulty || "medium").trim().toLowerCase()
+          }`}>
+                  Difficulty: {(question.difficulty || "medium").toUpperCase()}
+             </p>
+
+                  <p className="question-number">Q{idx + 1}</p>
+                  <p className="question-text">{question.question}</p>
+                </div>
 
                 <div className="question-icons">
                   {hasAnswered &&
@@ -137,12 +162,13 @@ export default function QuizDisplay() {
 
               {isExpanded && (
                 <div className="question-content">
-                  {question.options.map((option, oIdx) => {
+                  {question.options?.map((option, oIdx) => {
                     const selected = isSelected(idx, option);
                     const correct = isCorrect(idx, option);
 
                     let optionClass = "option-btn";
-                    if (selected && userCorrect) optionClass += " option-correct";
+                    if (selected && userCorrect)
+                      optionClass += " option-correct";
                     else if (selected && !userCorrect)
                       optionClass += " option-wrong";
                     else if (correct && hasAnswered && !userCorrect)
@@ -175,17 +201,19 @@ export default function QuizDisplay() {
                   })}
 
                   {hasAnswered && (
-  <div
-    className={`explanation-box ${
-      userCorrect ? "explanation-correct" : "explanation-wrong"
-    }`}
-  >
-    <p>
-      <strong>Explanation:</strong> {question.explanation}
-    </p>
-  </div>
-)}
-
+                    <div
+                      className={`explanation-box ${
+                        userCorrect
+                          ? "explanation-correct"
+                          : "explanation-wrong"
+                      }`}
+                    >
+                      <p>
+                        <strong>Explanation:</strong>{" "}
+                        {question.explanation || "No explanation provided."}
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
